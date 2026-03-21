@@ -604,72 +604,74 @@ export default function App() {
             flex: "1 1 50%", borderLeft: "1px solid #1a1a1a",
             display: "flex", flexDirection: "column", maxHeight: "calc(100vh - 72px)",
           }}>
-            <div style={{ padding: "16px 20px 12px", borderBottom: "1px solid #1a1a1a" }}>
-              <div style={{
-                fontFamily: "Anton, sans-serif", fontSize: `${0.85 + active * 0.15}rem`,
-                letterSpacing: "3px", color: "#B71C1C", textTransform: "uppercase",
-              }}>{cfg.locked ? "THE QUESTION" : cfg.label}</div>
-              <div style={{
-                fontSize: "0.55rem", color: "#444", letterSpacing: "1px",
-                textTransform: "uppercase", marginTop: "4px",
-              }}>
-                {cfg.locked
-                  ? "This slide is fixed. It always opens with the same question."
-                  : `${cfg.instruction}${cfg.minLines > 1 ? ` (min ${cfg.minLines})` : ""} · ${data[active].length}/${cfg.maxLines} selected`}
+            {active > 0 && (
+              <div style={{ padding: "16px 20px 12px", borderBottom: "1px solid #1a1a1a" }}>
+                <div style={{
+                  fontFamily: "Anton, sans-serif", fontSize: `${0.85 + (active - 1) * 0.15}rem`,
+                  letterSpacing: "3px", color: "#B71C1C", textTransform: "uppercase",
+                }}>{cfg.label}</div>
+                <div style={{
+                  fontSize: "0.55rem", color: "#444", letterSpacing: "1px",
+                  textTransform: "uppercase", marginTop: "4px",
+                }}>
+                  {`${cfg.instruction}${cfg.minLines > 1 ? ` (min ${cfg.minLines})` : ""} · ${data[active].length}/${cfg.maxLines} selected`}
+                </div>
               </div>
-            </div>
+            )}
 
             <div style={{ flex: 1, overflowY: "auto", padding: "8px 12px" }}>
               {cfg.locked ? (
                 <div style={{
                   display: "flex", flexDirection: "column", alignItems: "center",
-                  justifyContent: "center", height: "100%", gap: "24px", padding: "40px",
+                  justifyContent: "center", height: "100%", gap: "20px", padding: "40px",
                 }}>
-                  <div style={{
-                    fontFamily: "Anton, sans-serif", fontSize: "2.4rem",
-                    color: "rgba(255,255,255,0.18)", textTransform: "uppercase",
-                    textAlign: "center", lineHeight: 1.2, letterSpacing: "2px",
-                  }}>MAKE YOURS.</div>
                   <p style={{
-                    fontSize: "0.6rem", color: "#555", letterSpacing: "1px",
-                    textTransform: "uppercase", textAlign: "center", lineHeight: 2, maxWidth: "300px",
+                    fontSize: "0.75rem", color: "#666", letterSpacing: "1.5px",
+                    textTransform: "uppercase", textAlign: "center", lineHeight: 2, maxWidth: "320px",
                   }}>
                     4 slides ready for your Instagram story. Pick the facts. Take your stand. Post it.
                   </p>
                   <p style={{
-                    fontSize: "0.5rem", color: "#2a2a2a", letterSpacing: "1px",
+                    fontSize: "0.5rem", color: "#333", letterSpacing: "1px",
                     textTransform: "uppercase", textAlign: "center",
                   }}>No account. No data. No strings.</p>
+                  <button
+                    onClick={() => setActive(1)}
+                    style={{
+                      ...ctaBtn, width: "100%", maxWidth: "320px", padding: "16px 20px",
+                      fontSize: "0.9rem", marginTop: "8px",
+                    }}>
+                    MAKE YOURS →
+                  </button>
                 </div>
               ) : (
                 <BlockList blocks={cfg.blocks} selected={data[active]} max={cfg.maxLines} onToggle={toggle} desktop />
               )}
             </div>
 
-            {/* Persistent action button */}
-            <div style={{
-              padding: "12px 20px", borderTop: "1px solid #1a1a1a",
-              display: "flex", justifyContent: "center",
-            }}>
-              <button
-                onClick={() => {
-                  if (active === 0) setActive(1);
-                  else if (active < 3 && complete(active)) setActive(active + 1);
-                  else if (active === 3 && complete(3)) setShowSigModal(true);
-                }}
-                disabled={active > 0 && !complete(active)}
-                style={{
-                  ...ctaBtn, width: "100%", padding: "14px 20px",
-                  background: (active === 0 || complete(active)) ? "#B71C1C" : "#222",
-                  color: (active === 0 || complete(active)) ? "#fff" : "#555",
-                  cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
-                  fontSize: "0.85rem",
-                }}>
-                {active === 0 ? "MAKE YOURS →"
-                  : active < 3 ? (complete(active) ? "NEXT →" : `SELECT ${SLIDES[active].minLines - data[active].length} MORE`)
-                  : complete(3) ? "SAVE FOR STORY" : "SELECT ONE"}
-              </button>
-            </div>
+            {active > 0 && (
+              <div style={{
+                padding: "12px 20px", borderTop: "1px solid #1a1a1a",
+                display: "flex", justifyContent: "center",
+              }}>
+                <button
+                  onClick={() => {
+                    if (active < 3 && complete(active)) setActive(active + 1);
+                    else if (active === 3 && complete(3)) setShowSigModal(true);
+                  }}
+                  disabled={!complete(active)}
+                  style={{
+                    ...ctaBtn, width: "100%", padding: "14px 20px",
+                    background: complete(active) ? "#B71C1C" : "#222",
+                    color: complete(active) ? "#fff" : "#555",
+                    cursor: !complete(active) ? "not-allowed" : "pointer",
+                    fontSize: "0.85rem",
+                  }}>
+                  {active < 3 ? (complete(active) ? "NEXT →" : `SELECT ${SLIDES[active].minLines - data[active].length} MORE`)
+                    : complete(3) ? "SAVE FOR STORY" : "SELECT ONE"}
+                </button>
+              </div>
+            )}
 
             <div style={{
               padding: "14px 20px", borderTop: "1px solid #1a1a1a",
