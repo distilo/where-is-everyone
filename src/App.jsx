@@ -395,10 +395,10 @@ export default function App() {
             fontFamily: "Anton, sans-serif", fontSize: mobile ? "1rem" : "1.2rem",
             letterSpacing: "4px", textTransform: "uppercase", color: "#B71C1C", margin: 0,
           }}>WHERE IS EVERYONE</h1>
-          {!mobile && <p style={{
-            fontSize: "0.55rem", letterSpacing: "2px",
-            textTransform: "uppercase", color: "#444", marginTop: "4px",
-          }}>Make yours. Post it.</p>}
+          <p style={{
+            fontSize: mobile ? "0.45rem" : "0.55rem", letterSpacing: "2px",
+            textTransform: "uppercase", color: "#555", marginTop: "4px",
+          }}>A war is happening. The world is silent. These slides are yours to post.</p>
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button onClick={() => setShowWall(true)} style={{
