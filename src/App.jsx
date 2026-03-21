@@ -147,7 +147,7 @@ export default function App() {
   }, [data, active, addLine, rmLine]);
 
   /* canvas render */
-  const render = useCallback(async (si, sigName) => {
+  const render = useCallback(async (si) => {
     const s = SLIDES[si];
     const cv = document.createElement("canvas");
     cv.width = 1080; cv.height = 1920;
@@ -183,25 +183,16 @@ export default function App() {
 
     const th = wrap.length * lh;
     let y = (1920 - th) / 2;
-    if (si === 3 && (sigName || true)) y = Math.min(y, (1920 - th - 300) / 2);
+    if (si === 3) y = Math.min(y, (1920 - th - 150) / 2);
 
     wrap.forEach(r => { if (r !== "") cx.fillText(r, 100, y); y += lh; });
 
-    /* slide 4 extras: signature + URL grouped right under text */
+    /* slide 4: URL only, centered under text */
     if (si === 3) {
-      let sigBlockY = y + 60;
-      if (sigName) {
-        cx.font = `80px ${ff}, sans-serif`;
-        cx.fillStyle = "rgba(255,255,255,0.85)";
-        const sigStr = `— ${sigName.toUpperCase()}`;
-        const sigW = cx.measureText(sigStr).width;
-        cx.fillText(sigStr, (1080 - sigW) / 2, sigBlockY);
-        sigBlockY += 110;
-      }
       cx.font = `40px ${ff}, sans-serif`;
       cx.fillStyle = "rgba(255,255,255,0.5)";
       const urlW = cx.measureText(SITE_URL).width;
-      cx.fillText(SITE_URL, (1080 - urlW) / 2, sigBlockY);
+      cx.fillText(SITE_URL, (1080 - urlW) / 2, y + 60);
     }
 
     return cv;
@@ -234,7 +225,7 @@ export default function App() {
   const doExport = useCallback(async () => {
     setExporting(true);
     const cs = [];
-    for (let i = 0; i < 4; i++) cs.push(await render(i, sig.name));
+    for (let i = 0; i < 4; i++) cs.push(await render(i));
     await shareOrDownload(cs);
     setExporting(false);
 
@@ -483,18 +474,11 @@ export default function App() {
                     marginBottom: "2px", wordBreak: "break-word",
                   }}>{l}</div>
               ))}
-              {active === 3 && sig.name && (
-                <div style={{
-                  fontFamily: "Anton, sans-serif", fontSize: "0.75rem",
-                  color: "rgba(255,255,255,0.85)", textTransform: "uppercase",
-                  letterSpacing: "1px", marginTop: "10px", textAlign: "center", width: "100%",
-                }}>— {sig.name}</div>
-              )}
               {active === 3 && (
                 <div style={{
                   fontFamily: "Anton, sans-serif", fontSize: "0.38rem",
                   color: "rgba(255,255,255,0.45)", textTransform: "none",
-                  letterSpacing: "1px", marginTop: sig.name ? "6px" : "10px",
+                  letterSpacing: "1px", marginTop: "10px",
                   textAlign: "center", width: "100%",
                 }}>{SITE_URL}</div>
               )}
@@ -591,18 +575,11 @@ export default function App() {
                       {l}
                     </div>
                   ))}
-                  {active === 3 && sig.name && (
-                    <div style={{
-                      fontFamily: "Anton, sans-serif", fontSize: "1.1rem",
-                      color: "rgba(255,255,255,0.85)", textTransform: "uppercase",
-                      letterSpacing: "2px", marginTop: "16px", textAlign: "center", width: "100%",
-                    }}>— {sig.name}</div>
-                  )}
                   {active === 3 && (
                     <div style={{
                       fontFamily: "Anton, sans-serif", fontSize: "0.5rem",
                       color: "rgba(255,255,255,0.45)", textTransform: "none",
-                      letterSpacing: "1px", marginTop: sig.name ? "8px" : "16px",
+                      letterSpacing: "1px", marginTop: "16px",
                       textAlign: "center", width: "100%",
                     }}>{SITE_URL}</div>
                   )}
