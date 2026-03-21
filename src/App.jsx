@@ -398,7 +398,7 @@ export default function App() {
           {!mobile && <p style={{
             fontSize: "0.55rem", letterSpacing: "2px",
             textTransform: "uppercase", color: "#444", marginTop: "4px",
-          }}>4 slides. Your voice. Sign it.</p>}
+          }}>4 slides. Your voice. Post it.</p>}
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button onClick={() => setShowWall(true)} style={{
@@ -407,18 +407,6 @@ export default function App() {
             fontFamily: "Anton, sans-serif", fontSize: "0.6rem",
             letterSpacing: "2px", cursor: "pointer", textTransform: "uppercase",
           }}>WALL{downloads > 0 ? ` (${downloads})` : ""}</button>
-          <button onClick={() => allDone ? setShowSigModal(true) : null}
-            disabled={!allDone}
-            style={{
-              background: allDone ? "#B71C1C" : "#222",
-              color: allDone ? "#fff" : "#555", border: "none",
-              padding: mobile ? "6px 10px" : "8px 20px",
-              fontFamily: "Anton, sans-serif", fontSize: "0.65rem",
-              letterSpacing: "2px", textTransform: "uppercase",
-              cursor: allDone ? "pointer" : "not-allowed",
-            }}>
-            {allDone ? (mobile ? "DONE" : "DOWNLOAD") : `${filled}/4`}
-          </button>
         </div>
       </header>
 
@@ -435,24 +423,29 @@ export default function App() {
       {/* ─── MOBILE ─── */}
       {mobile ? (
         <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
-          <div style={{ display: "flex" }}>
-            {SLIDES.map((s, i) => (
-              <button key={s.id} onClick={() => setActive(i)} style={{
-                flex: 1, background: i === active ? "#B71C1C" : complete(i) ? "#2a1010" : "#111",
-                color: i === active ? "#fff" : complete(i) ? "#B71C1C" : "#333",
-                border: "none", borderRight: i < 3 ? "1px solid #0a0a0a" : "none",
-                padding: "10px 2px 6px", cursor: "pointer",
-                fontFamily: "Anton, sans-serif", fontSize: `${0.45 + i * 0.08}rem`,
-                letterSpacing: "1px",
-              }}>
-                {s.locked ? "?" : s.label}
-              </button>
-            ))}
-          </div>
+          {active > 0 && (
+            <div style={{ display: "flex" }}>
+              {SLIDES.filter(s => !s.locked).map((s, i) => {
+                const si = s.id;
+                return (
+                  <button key={s.id} onClick={() => setActive(si)} style={{
+                    flex: 1, background: si === active ? "#B71C1C" : complete(si) ? "#2a1010" : "#111",
+                    color: si === active ? "#fff" : complete(si) ? "#B71C1C" : "#333",
+                    border: "none", borderRight: i < 2 ? "1px solid #0a0a0a" : "none",
+                    padding: "10px 2px 6px", cursor: "pointer",
+                    fontFamily: "Anton, sans-serif", fontSize: `${0.5 + i * 0.1}rem`,
+                    letterSpacing: "1px",
+                  }}>
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <div style={{ display: "flex", justifyContent: "center", padding: "16px" }}>
             <div style={{
-              width: "180px", height: "320px", background: "#B71C1C",
+              width: "240px", height: "426px", background: "#B71C1C",
               display: "flex", flexDirection: "column", justifyContent: "center",
               padding: "18px", position: "relative",
               boxShadow: `0 ${6 + active * 5}px ${20 + active * 10}px rgba(183,28,28,${0.15 + active * 0.08})`,
@@ -485,16 +478,23 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "center", gap: "10px", padding: "0 16px 8px" }}>
-            {active === 0 && <button onClick={() => setActive(1)} style={ctaBtn}>BEGIN →</button>}
-            {active > 0 && active < 3 && complete(active) && (
-              <button onClick={() => setActive(active + 1)} style={ctaBtn}>NEXT →</button>
-            )}
-            {active === 3 && complete(3) && (
-              <button onClick={() => setShowSigModal(true)} style={ctaBtn}>
-                {canShareFiles() ? "SHARE" : "DOWNLOAD"}
-              </button>
-            )}
+          <div style={{ display: "flex", justifyContent: "center", padding: "0 16px 8px" }}>
+            <button
+              onClick={() => {
+                if (active === 0) setActive(1);
+                else if (active < 3 && complete(active)) setActive(active + 1);
+                else if (active === 3 && complete(3)) setShowSigModal(true);
+              }}
+              disabled={active > 0 && active < 3 && !complete(active) || active === 3 && !complete(3)}
+              style={{
+                ...ctaBtn, width: "100%", maxWidth: "240px", padding: "12px 20px",
+                opacity: (active > 0 && !complete(active)) ? 0.3 : 1,
+                cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
+              }}>
+              {active === 0 ? "BEGIN →"
+                : active < 3 ? `NEXT →${!complete(active) ? ` (${data[active].length}/${SLIDES[active].minLines} min)` : ""}`
+                : complete(3) ? (canShareFiles() ? "SHARE" : "DOWNLOAD") : "SELECT ONE"}
+            </button>
           </div>
 
           <div style={{ flex: 1, overflowY: "auto", padding: "8px 12px", borderTop: "1px solid #1a1a1a" }}>
@@ -507,7 +507,7 @@ export default function App() {
                 <p style={{
                   fontSize: "0.5rem", color: "#444", letterSpacing: "1px",
                   textTransform: "uppercase", marginTop: "16px", lineHeight: 1.8,
-                }}>Build 4 slides. Choose your facts.<br />Choose your accusation. Take your stand.<br />Download. Post. Sign if you want.</p>
+                }}>Build 4 slides. Choose your facts.<br />Choose your accusation. Take your stand.<br />Download. Post.</p>
                 <p style={{
                   fontSize: "0.45rem", color: "#2a2a2a", letterSpacing: "1px",
                   textTransform: "uppercase", marginTop: "12px", lineHeight: 1.7,
@@ -525,29 +525,34 @@ export default function App() {
             flex: "1 1 50%", display: "flex", flexDirection: "column",
             alignItems: "center", padding: "24px", gap: "20px",
           }}>
-            <div style={{ display: "flex", gap: 0, width: "100%", maxWidth: "400px" }}>
-              {SLIDES.map((s, i) => (
-                <button key={s.id} onClick={() => setActive(i)} style={{
-                  flex: 1, background: i === active ? "#B71C1C" : complete(i) ? "#2a1010" : "#111",
-                  color: i === active ? "#fff" : complete(i) ? "#B71C1C" : "#333",
-                  border: "none", borderRight: i < 3 ? "1px solid #0a0a0a" : "none",
-                  padding: "12px 4px 8px", cursor: "pointer",
-                  display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
-                }}>
-                  <span style={{
-                    fontFamily: "Anton, sans-serif", fontSize: `${0.5 + i * 0.13}rem`, letterSpacing: "1px",
-                  }}>{s.locked ? "FIXED" : s.label}</span>
-                  <span style={{ fontSize: "0.42rem", letterSpacing: "1px", opacity: 0.5 }}>
-                    {s.locked ? "✓" : complete(i) ? "✓" : `${data[i].length}/${s.maxLines}`}
-                  </span>
-                </button>
-              ))}
-            </div>
+            {active > 0 && (
+              <div style={{ display: "flex", gap: 0, width: "100%", maxWidth: "400px" }}>
+                {SLIDES.filter(s => !s.locked).map((s, i) => {
+                  const si = s.id;
+                  return (
+                    <button key={s.id} onClick={() => setActive(si)} style={{
+                      flex: 1, background: si === active ? "#B71C1C" : complete(si) ? "#2a1010" : "#111",
+                      color: si === active ? "#fff" : complete(si) ? "#B71C1C" : "#333",
+                      border: "none", borderRight: i < 2 ? "1px solid #0a0a0a" : "none",
+                      padding: "12px 4px 8px", cursor: "pointer",
+                      display: "flex", flexDirection: "column", alignItems: "center", gap: "2px",
+                    }}>
+                      <span style={{
+                        fontFamily: "Anton, sans-serif", fontSize: `${0.55 + i * 0.15}rem`, letterSpacing: "1px",
+                      }}>{s.label}</span>
+                      <span style={{ fontSize: "0.42rem", letterSpacing: "1px", opacity: 0.5 }}>
+                        {complete(si) ? "✓" : `${data[si].length}/${s.maxLines}`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div style={{
-              width: "270px", height: "480px", background: "#B71C1C",
+              width: "337px", height: "600px", background: "#B71C1C",
               display: "flex", flexDirection: "column", justifyContent: "center",
-              padding: "28px", position: "relative",
+              padding: "36px", position: "relative",
               boxShadow: `0 ${10 + active * 8}px ${30 + active * 15}px rgba(183,28,28,${0.15 + active * 0.08})`,
             }}>
               {lines.length === 0 ? (
@@ -586,26 +591,6 @@ export default function App() {
                 </>
               )}
             </div>
-
-            <div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
-              {active === 0 && <button onClick={() => setActive(1)} style={ctaBtn}>START COMPOSING →</button>}
-              {active > 0 && active < 3 && complete(active) && (
-                <button onClick={() => setActive(active + 1)} style={ctaBtn}>NEXT →</button>
-              )}
-              {active === 3 && complete(3) && (
-                <button onClick={() => setShowSigModal(true)} style={ctaBtn}>DOWNLOAD</button>
-              )}
-            </div>
-
-            <div style={{ display: "flex", alignItems: "flex-end", gap: "6px" }}>
-              {[0, 1, 2, 3].map(i => (
-                <div key={i} style={{
-                  width: "16px", height: `${10 + i * 10}px`,
-                  background: i === active ? "#B71C1C" : i < active ? "#3a1515" : "#1a1a1a",
-                  transition: "all 0.3s",
-                }} />
-              ))}
-            </div>
           </div>
 
           {/* Right panel */}
@@ -643,19 +628,41 @@ export default function App() {
                     fontSize: "0.6rem", color: "#444", letterSpacing: "1px",
                     textTransform: "uppercase", textAlign: "center", lineHeight: 2, maxWidth: "300px",
                   }}>
-                    Build 4 slides. Choose your facts. Choose your accusation. Take your stand. Download. Post. Sign if you want.
+                    Build 4 slides. Choose your facts. Choose your accusation. Take your stand. Download. Post.
                   </p>
                   <p style={{
                     fontSize: "0.5rem", color: "#2a2a2a", letterSpacing: "1px",
                     textTransform: "uppercase", textAlign: "center",
                   }}>No account. No data. No strings.</p>
-                  <button onClick={() => setActive(1)} style={{ ...ctaBtn, marginTop: "8px", padding: "12px 28px" }}>
-                    BEGIN →
-                  </button>
                 </div>
               ) : (
                 <BlockList blocks={cfg.blocks} selected={data[active]} max={cfg.maxLines} onToggle={toggle} desktop />
               )}
+            </div>
+
+            {/* Persistent action button */}
+            <div style={{
+              padding: "12px 20px", borderTop: "1px solid #1a1a1a",
+              display: "flex", justifyContent: "center",
+            }}>
+              <button
+                onClick={() => {
+                  if (active === 0) setActive(1);
+                  else if (active < 3 && complete(active)) setActive(active + 1);
+                  else if (active === 3 && complete(3)) setShowSigModal(true);
+                }}
+                disabled={active > 0 && !complete(active)}
+                style={{
+                  ...ctaBtn, width: "100%", padding: "14px 20px",
+                  background: (active === 0 || complete(active)) ? "#B71C1C" : "#222",
+                  color: (active === 0 || complete(active)) ? "#fff" : "#555",
+                  cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
+                  fontSize: "0.85rem",
+                }}>
+                {active === 0 ? "BEGIN →"
+                  : active < 3 ? (complete(active) ? "NEXT →" : `SELECT ${SLIDES[active].minLines - data[active].length} MORE`)
+                  : complete(3) ? "DOWNLOAD" : "SELECT ONE"}
+              </button>
             </div>
 
             <div style={{
