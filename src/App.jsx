@@ -443,12 +443,15 @@ export default function App() {
             </div>
           )}
 
-          <div style={{ display: "flex", justifyContent: "center", padding: "16px" }}>
+          <div style={{ display: "flex", justifyContent: "center", padding: active === 0 ? "12px 16px" : "16px" }}>
             <div style={{
-              width: "240px", height: "426px", background: "#B71C1C",
+              width: active === 0 ? "200px" : "240px",
+              height: active === 0 ? "280px" : "426px",
+              background: "#B71C1C",
               display: "flex", flexDirection: "column", justifyContent: "center",
               padding: "18px", position: "relative",
               boxShadow: `0 ${6 + active * 5}px ${20 + active * 10}px rgba(183,28,28,${0.15 + active * 0.08})`,
+              transition: "all 0.3s",
             }}>
               {lines.length === 0 ? (
                 <p style={{
@@ -478,7 +481,17 @@ export default function App() {
             </div>
           </div>
 
-          <div style={{ display: "flex", justifyContent: "center", padding: "0 16px 8px" }}>
+          {/* Explainer text — only on welcome, between slide and button */}
+          {active === 0 && (
+            <div style={{ textAlign: "center", padding: "8px 24px 4px" }}>
+              <p style={{
+                fontSize: "0.55rem", color: "#555", letterSpacing: "1px",
+                textTransform: "uppercase", lineHeight: 1.8,
+              }}>4 slides ready for your Instagram story.<br />Pick the facts. Take your stand. Post it.</p>
+            </div>
+          )}
+
+          <div style={{ display: "flex", justifyContent: "center", padding: "8px 16px" }}>
             <button
               onClick={() => {
                 if (active === 0) setActive(1);
@@ -487,7 +500,7 @@ export default function App() {
               }}
               disabled={active > 0 && active < 3 && !complete(active) || active === 3 && !complete(3)}
               style={{
-                ...ctaBtn, width: "100%", maxWidth: "240px", padding: "12px 20px",
+                ...ctaBtn, width: "100%", maxWidth: "240px", padding: "14px 20px",
                 opacity: (active > 0 && !complete(active)) ? 0.3 : 1,
                 cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
               }}>
@@ -497,23 +510,16 @@ export default function App() {
             </button>
           </div>
 
+          {/* No account line — only on welcome, under button */}
+          {active === 0 && (
+            <p style={{
+              fontSize: "0.4rem", color: "#2a2a2a", letterSpacing: "1px",
+              textTransform: "uppercase", textAlign: "center", padding: "0 16px 4px",
+            }}>No account. No data. No strings.</p>
+          )}
+
           <div style={{ flex: 1, overflowY: "auto", padding: "8px 12px", borderTop: "1px solid #1a1a1a" }}>
-            {cfg.locked ? (
-              <div style={{ textAlign: "center", padding: "24px 16px" }}>
-                <p style={{
-                  fontFamily: "Anton, sans-serif", fontSize: "1.6rem",
-                  color: "rgba(255,255,255,0.15)", textTransform: "uppercase", letterSpacing: "2px",
-                }}>MAKE YOURS.</p>
-                <p style={{
-                  fontSize: "0.55rem", color: "#555", letterSpacing: "1px",
-                  textTransform: "uppercase", marginTop: "16px", lineHeight: 1.8,
-                }}>4 slides ready for your Instagram story.<br />Pick the facts. Take your stand. Post it.</p>
-                <p style={{
-                  fontSize: "0.45rem", color: "#2a2a2a", letterSpacing: "1px",
-                  textTransform: "uppercase", marginTop: "12px", lineHeight: 1.7,
-                }}>No account. No data. No strings.</p>
-              </div>
-            ) : (
+            {cfg.locked ? null : (
               <BlockList blocks={cfg.blocks} selected={data[active]} max={cfg.maxLines} onToggle={toggle} />
             )}
           </div>
