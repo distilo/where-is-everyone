@@ -355,7 +355,7 @@ export default function App() {
               fontSize: "0.8rem", letterSpacing: "2px", textTransform: "uppercase",
               cursor: sig.city && sig.country ? "pointer" : "not-allowed",
             }}>
-            {exporting ? "EXPORTING..." : mobile ? "SAVE & SHARE" : "DOWNLOAD ALL 4"}
+            {exporting ? "SAVING..." : "SAVE FOR STORY"}
           </button>
           <button onClick={() => setShowSigModal(false)} style={{
             background: "none", border: "1px solid #333", color: "#444",
@@ -398,7 +398,7 @@ export default function App() {
           {!mobile && <p style={{
             fontSize: "0.55rem", letterSpacing: "2px",
             textTransform: "uppercase", color: "#444", marginTop: "4px",
-          }}>4 slides. Your voice. Post it.</p>}
+          }}>Make yours. Post it.</p>}
         </div>
         <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
           <button onClick={() => setShowWall(true)} style={{
@@ -491,9 +491,9 @@ export default function App() {
                 opacity: (active > 0 && !complete(active)) ? 0.3 : 1,
                 cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
               }}>
-              {active === 0 ? "BEGIN →"
+              {active === 0 ? "MAKE YOURS →"
                 : active < 3 ? `NEXT →${!complete(active) ? ` (${data[active].length}/${SLIDES[active].minLines} min)` : ""}`
-                : complete(3) ? (canShareFiles() ? "SHARE" : "DOWNLOAD") : "SELECT ONE"}
+                : complete(3) ? (canShareFiles() ? "SAVE FOR STORY" : "SAVE FOR STORY") : "SELECT ONE"}
             </button>
           </div>
 
@@ -501,13 +501,13 @@ export default function App() {
             {cfg.locked ? (
               <div style={{ textAlign: "center", padding: "24px 16px" }}>
                 <p style={{
-                  fontFamily: "Anton, sans-serif", fontSize: "1.4rem",
-                  color: "rgba(255,255,255,0.12)", textTransform: "uppercase", letterSpacing: "2px",
-                }}>WHERE IS EVERYONE?</p>
+                  fontFamily: "Anton, sans-serif", fontSize: "1.6rem",
+                  color: "rgba(255,255,255,0.15)", textTransform: "uppercase", letterSpacing: "2px",
+                }}>MAKE YOURS.</p>
                 <p style={{
-                  fontSize: "0.5rem", color: "#444", letterSpacing: "1px",
+                  fontSize: "0.55rem", color: "#555", letterSpacing: "1px",
                   textTransform: "uppercase", marginTop: "16px", lineHeight: 1.8,
-                }}>Build 4 slides. Choose your facts.<br />Choose your accusation. Take your stand.<br />Download. Post.</p>
+                }}>4 slides ready for your Instagram story.<br />Pick the facts. Take your stand. Post it.</p>
                 <p style={{
                   fontSize: "0.45rem", color: "#2a2a2a", letterSpacing: "1px",
                   textTransform: "uppercase", marginTop: "12px", lineHeight: 1.7,
@@ -620,15 +620,15 @@ export default function App() {
                   justifyContent: "center", height: "100%", gap: "24px", padding: "40px",
                 }}>
                   <div style={{
-                    fontFamily: "Anton, sans-serif", fontSize: "2rem",
-                    color: "rgba(255,255,255,0.12)", textTransform: "uppercase",
+                    fontFamily: "Anton, sans-serif", fontSize: "2.4rem",
+                    color: "rgba(255,255,255,0.18)", textTransform: "uppercase",
                     textAlign: "center", lineHeight: 1.2, letterSpacing: "2px",
-                  }}>WHERE IS<br />EVERYONE?</div>
+                  }}>MAKE YOURS.</div>
                   <p style={{
-                    fontSize: "0.6rem", color: "#444", letterSpacing: "1px",
+                    fontSize: "0.6rem", color: "#555", letterSpacing: "1px",
                     textTransform: "uppercase", textAlign: "center", lineHeight: 2, maxWidth: "300px",
                   }}>
-                    Build 4 slides. Choose your facts. Choose your accusation. Take your stand. Download. Post.
+                    4 slides ready for your Instagram story. Pick the facts. Take your stand. Post it.
                   </p>
                   <p style={{
                     fontSize: "0.5rem", color: "#2a2a2a", letterSpacing: "1px",
@@ -659,9 +659,9 @@ export default function App() {
                   cursor: (active > 0 && !complete(active)) ? "not-allowed" : "pointer",
                   fontSize: "0.85rem",
                 }}>
-                {active === 0 ? "BEGIN →"
+                {active === 0 ? "MAKE YOURS →"
                   : active < 3 ? (complete(active) ? "NEXT →" : `SELECT ${SLIDES[active].minLines - data[active].length} MORE`)
-                  : complete(3) ? "DOWNLOAD" : "SELECT ONE"}
+                  : complete(3) ? "SAVE FOR STORY" : "SELECT ONE"}
               </button>
             </div>
 
