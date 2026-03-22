@@ -67,12 +67,10 @@ const canShareFiles = () => {
 export default function App() {
   const [active, setActive] = useState(0);
   const [data, setData] = useState(SLIDES.map(() => []));
-  const [sig, setSig] = useState({ name: "", city: "", country: "" });
-  const [showSigModal, setShowSigModal] = useState(false);
   const [showWall, setShowWall] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [signatures, setSignatures] = useState([]);
-  const [sigSaved, setSigSaved] = useState(false);
+  const [wallSig, setWallSig] = useState({ name: "", city: "", country: "" });
   const [downloads, setDownloads] = useState(0);
   const [mobile, setMobile] = useState(false);
 
@@ -228,16 +226,15 @@ export default function App() {
     for (let i = 0; i < 4; i++) cs.push(await render(i));
     await shareOrDownload(cs);
     setExporting(false);
-
     await incrementDownloads();
-
-    if (sig.city && sig.country && !sigSaved) {
-      await saveSig({ name: sig.name || "Anonymous", city: sig.city, country: sig.country });
-      setSigSaved(true);
-    }
-    setShowSigModal(false);
     setShowWall(true);
-  }, [render, sig, shareOrDownload, sigSaved, saveSig, incrementDownloads]);
+  }, [render, shareOrDownload, incrementDownloads]);
+
+  const handleWallSign = useCallback(async () => {
+    if (!wallSig.city || !wallSig.country) return;
+    await saveSig({ name: wallSig.name || "Anonymous", city: wallSig.city, country: wallSig.country });
+    setWallSig({ name: "", city: "", country: "" });
+  }, [wallSig, saveSig]);
 
   /* ─── WALL ─── */
   if (showWall) {
@@ -256,7 +253,7 @@ export default function App() {
           }}>WHO IS HERE</h2>
 
           <div style={{
-            display: "flex", gap: mobile ? "16px" : "32px", marginBottom: "40px", alignItems: "baseline",
+            display: "flex", gap: mobile ? "16px" : "32px", marginBottom: "32px", alignItems: "baseline",
           }}>
             <div>
               <span style={{
@@ -277,6 +274,39 @@ export default function App() {
                 fontSize: "0.55rem", color: "#444", letterSpacing: "1px",
                 textTransform: "uppercase", marginLeft: "8px",
               }}>signed</span>
+            </div>
+          </div>
+
+          {/* Optional sign form */}
+          <div style={{
+            background: "#111", border: "1px solid #1a1a1a", padding: mobile ? "16px" : "20px",
+            marginBottom: "32px",
+          }}>
+            <p style={{
+              fontSize: "0.6rem", color: "#555", letterSpacing: "1px",
+              textTransform: "uppercase", marginBottom: "12px",
+            }}>Add your name to the wall (optional)</p>
+            <div style={{
+              display: "flex", gap: "8px", flexWrap: "wrap",
+            }}>
+              <input type="text" value={wallSig.name} placeholder="Name"
+                onChange={e => setWallSig(p => ({ ...p, name: e.target.value }))} maxLength={40}
+                style={{ ...inputStyle, flex: "1 1 100%", padding: "10px 12px", fontSize: "0.75rem" }} />
+              <input type="text" value={wallSig.city} placeholder="City"
+                onChange={e => setWallSig(p => ({ ...p, city: e.target.value }))} maxLength={40}
+                style={{ ...inputStyle, flex: "1 1 45%", padding: "10px 12px", fontSize: "0.75rem" }} />
+              <input type="text" value={wallSig.country} placeholder="Country"
+                onChange={e => setWallSig(p => ({ ...p, country: e.target.value }))} maxLength={40}
+                style={{ ...inputStyle, flex: "1 1 45%", padding: "10px 12px", fontSize: "0.75rem" }} />
+              <button onClick={handleWallSign}
+                disabled={!wallSig.city || !wallSig.country}
+                style={{
+                  ...ctaBtn, flex: "1 1 100%", padding: "10px",
+                  fontSize: "0.7rem",
+                  background: wallSig.city && wallSig.country ? "#B71C1C" : "#222",
+                  color: wallSig.city && wallSig.country ? "#fff" : "#555",
+                  cursor: wallSig.city && wallSig.country ? "pointer" : "not-allowed",
+                }}>SIGN</button>
             </div>
           </div>
 
@@ -313,67 +343,6 @@ export default function App() {
     );
   }
 
-  /* ─── SIGNATURE MODAL ─── */
-  const sigModal = showSigModal && (
-    <div style={{
-      position: "fixed", inset: 0, background: "rgba(0,0,0,0.9)", zIndex: 999,
-      display: "flex", alignItems: "center", justifyContent: "center", padding: "16px",
-    }}>
-      <div style={{
-        background: "#111", border: "1px solid #222", padding: mobile ? "28px 20px" : "40px",
-        maxWidth: "420px", width: "100%", display: "flex", flexDirection: "column", gap: "16px",
-      }}>
-        <h2 style={{
-          fontFamily: "Anton, sans-serif", fontSize: "1.3rem", letterSpacing: "3px",
-          textTransform: "uppercase", color: "#B71C1C", margin: 0,
-        }}>SIGN YOUR STAND</h2>
-        <p style={{
-          fontSize: "0.6rem", color: "#555", letterSpacing: "1px",
-          textTransform: "uppercase", lineHeight: 1.6,
-        }}>Your signature joins the wall. Name is optional. Location is not.</p>
-
-        <input type="text" value={sig.name} placeholder="Name (optional)"
-          onChange={e => setSig(p => ({ ...p, name: e.target.value }))} maxLength={40}
-          style={inputStyle} onFocus={e => e.target.style.borderColor = "#B71C1C"}
-          onBlur={e => e.target.style.borderColor = "#333"} />
-        <input type="text" value={sig.city} placeholder="City *"
-          onChange={e => setSig(p => ({ ...p, city: e.target.value }))} maxLength={40}
-          style={inputStyle} onFocus={e => e.target.style.borderColor = "#B71C1C"}
-          onBlur={e => e.target.style.borderColor = "#333"} />
-        <input type="text" value={sig.country} placeholder="Country *"
-          onChange={e => setSig(p => ({ ...p, country: e.target.value }))} maxLength={40}
-          style={inputStyle} onFocus={e => e.target.style.borderColor = "#B71C1C"}
-          onBlur={e => e.target.style.borderColor = "#333"} />
-
-        <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
-          <button onClick={doExport}
-            disabled={!sig.city || !sig.country || exporting}
-            style={{
-              flex: 1, background: sig.city && sig.country ? "#B71C1C" : "#222",
-              color: sig.city && sig.country ? "#fff" : "#555",
-              border: "none", padding: "14px", fontFamily: "Anton, sans-serif",
-              fontSize: "0.8rem", letterSpacing: "2px", textTransform: "uppercase",
-              cursor: sig.city && sig.country ? "pointer" : "not-allowed",
-            }}>
-            {exporting ? "SAVING..." : "SAVE FOR STORY"}
-          </button>
-          <button onClick={() => setShowSigModal(false)} style={{
-            background: "none", border: "1px solid #333", color: "#444",
-            padding: "14px 16px", fontFamily: "'Space Mono', monospace",
-            fontSize: "0.6rem", cursor: "pointer",
-          }}>CANCEL</button>
-        </div>
-
-        <button onClick={() => { setSig(p => ({ ...p, city: "—", country: "—" })); }}
-          style={{
-            background: "none", border: "none", color: "#333", fontSize: "0.5rem",
-            letterSpacing: "1px", textTransform: "uppercase", cursor: "pointer",
-            padding: "4px 0", textAlign: "center",
-          }}>Skip signature, download anonymous</button>
-      </div>
-    </div>
-  );
-
   /* ─── MAIN ─── */
   return (
     <div style={{
@@ -382,7 +351,6 @@ export default function App() {
       display: "flex", flexDirection: "column", position: "relative",
     }}>
       <link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
-      {sigModal}
 
       {/* Header */}
       <header style={{
@@ -496,7 +464,7 @@ export default function App() {
               onClick={() => {
                 if (active === 0) setActive(1);
                 else if (active < 3 && complete(active)) setActive(active + 1);
-                else if (active === 3 && complete(3)) setShowSigModal(true);
+                else if (active === 3 && complete(3)) doExport();
               }}
               disabled={active > 0 && active < 3 && !complete(active) || active === 3 && !complete(3)}
               style={{
@@ -657,7 +625,7 @@ export default function App() {
                 <button
                   onClick={() => {
                     if (active < 3 && complete(active)) setActive(active + 1);
-                    else if (active === 3 && complete(3)) setShowSigModal(true);
+                    else if (active === 3 && complete(3)) doExport();
                   }}
                   disabled={!complete(active)}
                   style={{
