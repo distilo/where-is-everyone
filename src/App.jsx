@@ -25,7 +25,20 @@ const SLIDES = [
       "Entire families erased from civil records.", "Famine engineered.",
       "Water infrastructure destroyed.", "Universities demolished.",
       "Cultural heritage reduced to dust.", "Displacement made permanent.",
-      "200+ days of bombardment.",
+      /* Gaza, verified 2026-12-25: MoH 24 Dec (1,829), OCHA 16 and 17 Dec, Al Jazeera 18 Nov */
+      "1,800+ killed since the ceasefire.",
+      "20,000 waiting for medical evacuation.",
+      "1.4 million living in tents.",
+      "Reconstruction stalled.",
+      /* nuclear, verified 2026-12-25: Arms Control Association, Bulletin (next Clock: late January 2027) */
+      "Last nuclear arms treaty expired.",
+      "85 seconds to midnight.",
+      /* religion, verified 2026-12-25: complaints to MRFF, reported not proven */
+      "Troops report war sold as God's plan.",
+      /* Sudan, verified 2026-12-25: UN News Apr 2026, IOM and UNHCR 6 Nov, FTS Nov */
+      "6,000 killed in El Fasher in three days.",
+      "Sudan: largest displacement crisis on earth.",
+      "Sudan aid plan half unfunded.",
     ],
   },
   {
@@ -44,6 +57,11 @@ const SLIDES = [
       "Silence is not peace. Silence is permission.",
       "They count on your fatigue.",
       "Every day of silence is a day of consent.",
+      "Every bomb passed through ordinary hands.",
+      "The famine has administrators.",
+      "They speak of peace and ship the weapons.",
+      "Who profits when you look away?",
+      "No god blesses a bomb.",
     ],
   },
   {
